@@ -44,11 +44,25 @@ def target_search(data: str, output_file: str,targets: str):
                 fout.write(f"{matched_word}\t{sentence}\n")
 
 
+def get_stats(file:str):
+    # returns dict with target counts based on target tab sentence file
+    f = open(f"/{repo_path}/results/{file}", "r")
+    stats = {}
+    for line in f:
+        target = line.split("\t")[0]
+        if target not in stats:
+            stats[target] = 1
+        else:
+            stats[target] += 1
+    
+    return dict(sorted(stats.items(), key=lambda x:x[1], reverse=True))
+
+
 
 
 if __name__ == "__main__":
-    compound_list = create_target_list("Eventive-PN-Compounds-List_2022_03_15.txt")
-    name_list = create_target_list("List-of-personal-names_2022_03_15.txt")
-    target_search(f"{twitter_path}/textonly-byyear/2023.txt", f"{repo_path}/results/testres_pnc.tsv", compound_list)
-    target_search(f"{twitter_path}/textonly-byyear/2023.txt", f"{repo_path}/results/testres_names.tsv", name_list)
-
+    #compound_list = create_target_list("Eventive-PN-Compounds-List_2022_03_15.txt")
+    #name_list = create_target_list("List-of-personal-names_2022_03_15.txt")
+    #target_search(f"{twitter_path}/textonly-byyear/2023.txt", f"{repo_path}/results/testres_pnc_textonly_23.tsv", compound_list)
+    #target_search(f"{twitter_path}/textonly-byyear/2023.txt", f"{repo_path}/results/testres_names_textonly_23.tsv", name_list)
+    print(get_stats("testres_names_textonly_23.tsv"))
