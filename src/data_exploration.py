@@ -83,11 +83,11 @@ def get_stats(file:str):
 
 
 if __name__ == "__main__":
-    #compound_list = create_target_list("Eventive-PN-Compounds-List_2022_03_15.txt")
+    compound_list = create_target_list("Eventive-PN-Compounds-List_2022_03_15.txt")
     #name_list = create_target_list("List-of-personal-names_2022_03_15.txt")
-    #target_search(f"{twitter_path}/textonly-byyear/2021.txt", f"{repo_path}/results/testres_pnc_textonly_21.tsv", compound_list)
+    target_search(f"{twitter_path}/textonly-byyear/2014.txt", f"{repo_path}/results/testres_pnc_textonly_14.tsv", compound_list)
     #target_search(f"{twitter_path}/textonly-byyear/2021.txt", f"{repo_path}/results/testres_names_textonly_21.tsv", name_list)
-    #print(get_stats("testres_names_textonly_21.tsv"))
+    print(get_stats("testres_pnc_textonly_14.tsv"))
     #print(get_stats("testres_names_textonly_23.tsv"))
-    test_targets = targetlist_test("/mount/projekte50/projekte/semrel/Models/Name-Compounds/Targets/Additional_Targets_MSCThesis/Targets_Additional_Sports_v1_9122025/bundesliga_maenner_2526.txt")
-    target_search(f"{twitter_path}/textonly-byyear/2023.txt", f"{repo_path}/results/testres_testtargets_textonly_23.tsv", test_targets)
+    #test_targets = targetlist_test("/mount/projekte50/projekte/semrel/Models/Name-Compounds/Targets/Additional_Targets_MSCThesis/Targets_Additional_Sports_v1_9122025/bundesliga_maenner_2526.txt")
+    #target_search(f"{twitter_path}/textonly-byyear/2023.txt", f"{repo_path}/results/testres_testtargets_textonly_23.tsv", test_targets)
