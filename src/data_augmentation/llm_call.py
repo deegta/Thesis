@@ -12,9 +12,9 @@ model.to(device)
 
 tokenizer = AutoTokenizer.from_pretrained("DiscoResearch/Llama3-DiscoLeo-Instruct-8B-v0.1")
 
-prompt = "Bezieht sich die vorne genannte Person tatsächlich auf eine Person im Satz? Antworte nur Ja oder Nein. Plagiat-Giffey	@heuteshow Der machts wenigsten ehrlich, nicht wie Plagiat-Giffey oder Nichtskönner Kühnert - Lange und Konsorten."
+prompt = "Plagiat-Giffey	@heuteshow Der machts wenigsten ehrlich, nicht wie Plagiat-Giffey oder Nichtskönner Kühnert - Lange und Konsorten."
 messages = [
-    {"role": "system", "content": "Du bist ein hilfreicher Assistent und überprüfst, ob sich Sätze auf den zu Beginn genannten Politiker beziehen. Antworte nur mit Ja oder Nein."},
+    {"role": "system", "content": "Du bist ein hilfreicher Assistent und überprüfst, ob sich der Satz auf den zu Beginn genannten Politiker bezieht. Antworte nur mit Ja oder Nein. Gib einen Satz Erklärung, wie du zu dieser Entscheidung gekommmen bist."},
     {"role": "user", "content": prompt}
 ]
 text = tokenizer.apply_chat_template(
