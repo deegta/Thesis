@@ -1,0 +1,14 @@
+TBD
+
+Filter all compound and name lists for political actors DONE
+-> names sind bis jetzt milena list und meine thesis list gefiltert
+-> in compound liste acl, thesis und milena drin, schon gefiltert
+
+Add more full names
+Write script to join all lists and delete duplicates & separate first/last name
+
+
+Used websites:
+https://de.wikipedia.org/wiki/Liste_der_deutschen_Regierungsmitglieder_seit_1949 (python)
+https://www.welt.de/politik/gallery3105870/Politiker-Ranking.html (manual)
+https://www.forbes.com/powerful-people/list/ (manual)		CEOs etc = political actor?? sind da drin
