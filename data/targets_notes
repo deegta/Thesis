@@ -7,6 +7,8 @@ Filter all compound and name lists for political actors DONE
 Add more full names
 script to join all lists and delete duplicates & separate first/last name DONE fixed encoding
 
+TODO: do not include names like li / ma -> too general, filtering not possible
+
 
 Used websites:
 https://de.wikipedia.org/wiki/Liste_der_deutschen_Regierungsmitglieder_seit_1949 (python)

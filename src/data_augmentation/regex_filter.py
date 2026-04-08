@@ -26,6 +26,19 @@ def regex_filter(input_file, output_file):
                 f_out.write(matched_text + "\t" + sentence + "\n")
 
 
+def get_possible_targets(file:str):
+    f = open(f"/{results_path}/{file}", "r", encoding="utf-8")
+    targets = []
+    for line in f:
+        target = line.split("\t")[0]
+        if target not in targets:
+            targets.append(target)
+
+    with open(f"{results_path}/{file}_targets.txt", 'w+', encoding="utf-8") as f:
+        for target in targets:
+            f.write('%s\n' %target)
+
+
 def get_stats(file:str):
     # returns dict with target counts based on target tab sentence file
     f = open(f"/{results_path}/{file}", "r", encoding="utf-8")
@@ -52,7 +65,8 @@ if __name__=="__main__":
     #input_file = f"{results_path}/testres_namessplit_textonly_23.tsv"
     #output_file = f"{results_path}/testres_namessplit_textonly_23_filtered.tsv"
     #regex_filter(input_file, output_file)
-    get_stats("testres_namessplit_textonly_23_filtered.tsv")
+    get_possible_targets("testres_namessplit_textonly_23_filtered.tsv")
+    #get_stats("testres_namessplit_textonly_23_filtered.tsv")
     #with open(output_file, "r", encoding="utf-8") as f_in:
      #   a=0
       #  for line in f_in:

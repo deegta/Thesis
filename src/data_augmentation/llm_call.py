@@ -1,25 +1,24 @@
 from transformers import AutoModelForCausalLM, AutoTokenizer
 import torch
 
+results_path = "/mount/projekte50/projekte/semrel/Models/Name-Compounds/Thesis/Thesis/results"
+
 device = "cpu"
 
+model_name = "DiscoResearch/Llama3-DiscoLeo-Instruct-8B-v0.1"
+
 model = AutoModelForCausalLM.from_pretrained(
-    "DiscoResearch/Llama3-DiscoLeo-Instruct-8B-v0.1",
+    model_name,
     torch_dtype="auto",
     device_map="auto"
 )
 model.to(device)
 
-tokenizer = AutoTokenizer.from_pretrained("DiscoResearch/Llama3-DiscoLeo-Instruct-8B-v0.1")
+tokenizer = AutoTokenizer.from_pretrained(model_name)
 
-prompt = "BlackRockMerz	@_FriedrichMerz #BlackRockMerz freut sich in 1. Linie über die massive Asche die Blackrock mit dem Gemetzel macht. Nichts Neues bei der Maskenschlepper-Partei. Und erinnert sich noch jemand an die 'Deutsche Leitkultur'. Solche Entgleisungen ebneten den Weg für die AfD. Die Dummen feiern ihn."
-messages = [
-    {"role": "system", "content": """Du bist ein Assistent für Entity Linking und Klassifikation.
 
-Eingabe:
-- Begriff: ein einzelnes Wort, Kompositum, Spitzname oder Hashtag
-- Kontextsatz: ein Satz, in dem der Begriff vorkommt
-
+SYSTEM_PROMPT = """Du bist ein Assistent für Entity Linking und Klassifikation.
+Eingabe: Begriff: ein einzelnes Wort, Kompositum, Spitzname oder Hashtag
 Deine Aufgabe ist es zu bestimmen, ob der Begriff sich auf eine reale Person bezieht und falls ja, ob diese Person ein politischer Akteur ist.
 
 Gehe strikt nach folgenden Schritten vor:
@@ -49,31 +48,20 @@ Gehe strikt nach folgenden Schritten vor:
      - reine Assoziationen ohne Namensbezug
      - thematische oder inhaltliche Nähe ohne Namensüberschneidung
 
-3. Nutzung des Kontexts (untergeordnet zur Matching-Regel):
-   - Verwende den Kontextsatz ausschließlich zur:
-     - Disambiguierung (welche Person genau gemeint ist)
-     - Bestätigung der Referenz
-     - Einordnung (z. B. politischer Kontext)
-   - Der Kontextsatz darf NICHT verwendet werden, um eine Person zu identifizieren, wenn kein Namensbestandteil im Begriff enthalten ist.
-   - Wenn der Kontext eine Person nahelegt, aber die Matching-Regel verletzt wird:
-     → refers_to_person = nein
-
-4. Identifikation möglicher Referenzen:
+3. Identifikation möglicher Referenzen:
    - Bestimme, ob sich der Begriff wahrscheinlich auf eine reale Person bezieht.
    - Wenn die Matching-Regel NICHT erfüllt ist:
      → refers_to_person = nein
-   - Wenn sie erfüllt ist:
-     → nenne die wahrscheinlichste Person unter Berücksichtigung des Kontextsatzes
    - Falls mehrere Kandidaten möglich sind:
      → markiere als "unsicher"
 
 5. Klassifikation:
    - Entscheide, ob die identifizierte Person ein politischer Akteur ist.
    - Als politische Akteure gelten:
-     - gewählte Amtsträger
-     - Kandidaten für politische Ämter
-     - politische Aktivisten
-     - öffentliche Personen, die primär an politischen Debatten beteiligt sind
+      - Politiker
+      - Umweltaktivisten
+      - Lobbyisten
+      - Personen mit sonstigem politischen Bezug
 
 6. Umgang mit Unsicherheit:
    - Wenn der Begriff mehrdeutig, nischig oder unbekannt ist, NICHT raten.
@@ -89,28 +77,64 @@ explanation: <kurze, schrittweise Begründung>
 
 Zusätzliche Regeln:
 - Wenn kein Namensbestandteil im Begriff enthalten ist → KEINE Person zuordnen.
-- Kontext darf die Matching-Regel NICHT überschreiben.
 - Keine erfundenen Identitäten.
 - Keine unbegründeten Annahmen.
 - Im Zweifel immer "unsicher" verwenden.
-- Begründungen kurz und sachlich halten."""},
-    {"role": "user", "content": prompt}
-]
-text = tokenizer.apply_chat_template(
-    messages,
-    tokenize=False,
-    add_generation_prompt=True
-)
-model_inputs = tokenizer([text], return_tensors="pt").to(device)
+- Begründungen kurz und sachlich halten.
+"""
 
-generated_ids = model.generate(
-    model_inputs.input_ids,
-    max_new_tokens=512
-)
-generated_ids = [
-    output_ids[len(input_ids):] for input_ids, output_ids in zip(model_inputs.input_ids, generated_ids)
-]
 
-response = tokenizer.batch_decode(generated_ids, skip_special_tokens=True)[0]
+def classify_instance(user_prompt: str) -> str:
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": user_prompt}
+    ]
 
-print(response)
+    text = tokenizer.apply_chat_template(
+        messages,
+        tokenize=False,
+        add_generation_prompt=True
+    )
+
+    model_inputs = tokenizer([text], return_tensors="pt").to(device)
+
+    with torch.no_grad():
+        generated_ids = model.generate(
+            model_inputs.input_ids,
+            max_new_tokens=256
+        )
+
+    generated_ids = [
+        output_ids[len(input_ids):]
+        for input_ids, output_ids in zip(model_inputs.input_ids, generated_ids)
+    ]
+
+    response = tokenizer.batch_decode(generated_ids, skip_special_tokens=True)[0]
+    return response.strip()
+
+
+def is_person(response: str) -> bool:
+    for line in response.split("\n"):
+        if line.startswith("refers_to_person"):
+            return line.split(":", 1)[1].strip() == "ja"
+    return False
+
+
+# --- FILES ---
+input_file = f"{results_path}/testres_namessplit_textonly_23_filtered.tsv_targets.txt"          # one target per line
+output_file = f"{results_path}/llm.txt"
+
+
+# --- PROCESS ---
+with open(input_file, "r", encoding="utf-8") as f_in, \
+     open(output_file, "w", encoding="utf-8") as f_out:
+
+    for line in f_in:
+        target = line.strip()
+        if not target:
+            continue
+
+        response = classify_instance(target)
+
+        if is_person(response):
+            f_out.write(target + "\n")
