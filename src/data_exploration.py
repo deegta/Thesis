@@ -10,7 +10,7 @@ repo_path = "/mount/projekte50/projekte/semrel/Models/Name-Compounds/Thesis/Thes
 
 def create_target_list(filename:str):
     # reads file with one target per line, puts into list of strings
-    f = open(f"/{repo_path}/data/{filename}", "r")
+    f = open(f"/{repo_path}/data/{filename}", "r", encoding="utf-8")
     targetlist = []
     for line in f:
         targetlist.append(line.strip())
@@ -20,7 +20,7 @@ def create_target_list(filename:str):
 
 def targetlist_test(filename:str):
     # reads file with one full name per line, puts -last name into list of strings
-    f = open(filename, "r")
+    f = open(filename, "r", encoding="utf-8")
     targetlist = []
     for line in f:
         full_name = line.strip()
@@ -61,7 +61,7 @@ def target_search(data: str, output_file: str,targets: str):
 
 def get_stats(file:str):
     # returns dict with target counts based on target tab sentence file
-    f = open(f"/{repo_path}/results/{file}", "r")
+    f = open(f"/{repo_path}/results/{file}", "r", encoding="utf-8")
     stats = {}
     for line in f:
         target = line.split("\t")[0]
@@ -73,8 +73,8 @@ def get_stats(file:str):
     stats_sorted = dict(sorted(stats.items(), key=lambda x:x[1], reverse=True))
 
     # use filename and write stats to json file    
-    with open(f"/{repo_path}/results/stats_{file[:-4]}.json", 'w') as f:
-        f.write(json.dumps(stats_sorted, indent=4))
+    with open(f"/{repo_path}/results/stats_{file[:-4]}.json", 'w', encoding="utf-8") as f:
+        f.write(json.dumps(stats_sorted, indent=4, ensure_ascii=False))
     
     return stats_sorted
 
@@ -83,11 +83,7 @@ def get_stats(file:str):
 
 
 if __name__ == "__main__":
-    compound_list = create_target_list("Eventive-PN-Compounds-List_2022_03_15.txt")
-    #name_list = create_target_list("List-of-personal-names_2022_03_15.txt")
-    target_search(f"{twitter_path}/textonly-byyear/2014.txt", f"{repo_path}/results/testres_pnc_textonly_14.tsv", compound_list)
-    #target_search(f"{twitter_path}/textonly-byyear/2021.txt", f"{repo_path}/results/testres_names_textonly_21.tsv", name_list)
-    print(get_stats("testres_pnc_textonly_14.tsv"))
-    #print(get_stats("testres_names_textonly_23.tsv"))
-    #test_targets = targetlist_test("/mount/projekte50/projekte/semrel/Models/Name-Compounds/Targets/Additional_Targets_MSCThesis/Targets_Additional_Sports_v1_9122025/bundesliga_maenner_2526.txt")
-    #target_search(f"{twitter_path}/textonly-byyear/2023.txt", f"{repo_path}/results/testres_testtargets_textonly_23.tsv", test_targets)
+    #compound_list = create_target_list("names_split.txt")
+    #target_search(f"{twitter_path}/textonly-byyear/2023.txt", f"{repo_path}/results/testres_namessplit_textonly_23.tsv", compound_list)
+    print(get_stats("testres_namessplit_textonly_23.tsv"))
+   

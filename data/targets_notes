@@ -5,7 +5,7 @@ Filter all compound and name lists for political actors DONE
 -> in compound liste acl, thesis und milena drin, schon gefiltert
 
 Add more full names
-Write script to join all lists and delete duplicates & separate first/last name
+script to join all lists and delete duplicates & separate first/last name DONE fixed encoding
 
 
 Used websites:
