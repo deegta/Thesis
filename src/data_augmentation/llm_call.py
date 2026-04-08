@@ -3,114 +3,77 @@ import torch
 
 results_path = "/mount/projekte50/projekte/semrel/Models/Name-Compounds/Thesis/Thesis/results"
 
-device = "cpu"
-
-model_name = "DiscoResearch/Llama3-DiscoLeo-Instruct-8B-v0.1"
-
 model = AutoModelForCausalLM.from_pretrained(
-    model_name,
+    "DiscoResearch/Llama3-DiscoLeo-Instruct-8B-v0.1",
     torch_dtype="auto",
-    device_map="auto"
+    device_map="cuda:0"
 )
-model.to(device)
 
-tokenizer = AutoTokenizer.from_pretrained(model_name)
-
+tokenizer = AutoTokenizer.from_pretrained("DiscoResearch/Llama3-DiscoLeo-Instruct-8B-v0.1")
+tokenizer.pad_token = tokenizer.eos_token
 
 SYSTEM_PROMPT = """Du bist ein Assistent für Entity Linking und Klassifikation.
-Eingabe: Begriff: ein einzelnes Wort, Kompositum, Spitzname oder Hashtag
-Deine Aufgabe ist es zu bestimmen, ob der Begriff sich auf eine reale Person bezieht und falls ja, ob diese Person ein politischer Akteur ist.
 
-Gehe strikt nach folgenden Schritten vor:
+Eingabe: Ein einzelnes Wort, Kompositum, Spitzname oder Hashtag.
+Aufgabe: Bestimme, ob der Begriff eine reale Person bezeichnet und ob diese ein politischer Akteur ist.
 
-1. Analyse des Begriffs:
-   - Erkenne, ob es sich um ein Kompositum, einen Spitznamen, ein Alias oder eine informelle Bezeichnung handelt.
-   - Zerlege den Begriff, wenn sinnvoll, in seine Bestandteile.
+MATCHING-REGEL (strikt):
+Eine Person darf NUR identifiziert werden, wenn ihr Name oder ein eindeutiger Namensbestandteil im Begriff vorkommt.
+- Erlaubt: Vorname, Nachname, bekannte Kurzformen (z.B. "Cum-Ex-Scholz" → Scholz, "Lügen-Merz" → Merz)
+- Nicht erlaubt: reine Assoziationen oder thematische Nähe ohne Namensbezug
 
-2. Strenge Matching-Regel (WICHTIG):
-   - Eine Person darf NUR dann identifiziert werden, wenn ihr Name oder ein eindeutiger Namensbestandteil im Begriff selbst vorkommt.
+KLASSIFIKATION:
+Politische Akteure: Politiker, Umweltaktivisten, Lobbyisten, Personen mit politischem Bezug.
 
-   - Erlaubt sind:
-     - Vorname (z. B. "Luisa")
-     - Nachname (z. B. "Scholz")
-     - klar erkennbare Namensvarianten oder sehr bekannte Kurzformen
+UNSICHERHEIT: Bei mehrdeutigen Begriffen NICHT raten → "unsicher".
 
-   - WICHTIG:
-     - Auch wenn der Begriff erweitert, verändert oder negativ konnotiert ist
-       (z. B. durch Präfixe, Suffixe, politische Schlagwörter oder Spottbegriffe),
-       gilt die Matching-Regel weiterhin.
-
-     - Beispiele:
-       - "Cum-Ex-Scholz" → enthält "Scholz" → Person muss identifiziert werden
-       - "Lügen-Merz" → enthält "Merz" → Person muss identifiziert werden
-
-   - NICHT erlaubt:
-     - reine Assoziationen ohne Namensbezug
-     - thematische oder inhaltliche Nähe ohne Namensüberschneidung
-
-3. Identifikation möglicher Referenzen:
-   - Bestimme, ob sich der Begriff wahrscheinlich auf eine reale Person bezieht.
-   - Wenn die Matching-Regel NICHT erfüllt ist:
-     → refers_to_person = nein
-   - Falls mehrere Kandidaten möglich sind:
-     → markiere als "unsicher"
-
-5. Klassifikation:
-   - Entscheide, ob die identifizierte Person ein politischer Akteur ist.
-   - Als politische Akteure gelten:
-      - Politiker
-      - Umweltaktivisten
-      - Lobbyisten
-      - Personen mit sonstigem politischen Bezug
-
-6. Umgang mit Unsicherheit:
-   - Wenn der Begriff mehrdeutig, nischig oder unbekannt ist, NICHT raten.
-   - Verwende "unsicher", wenn die Evidenz nicht ausreicht.
-
-Ausgabeformat (streng einhalten):
-
+AUSGABE:
 refers_to_person: <ja|nein|unsicher>
-person: <vollständiger Name oder "keine">
+person: <Name oder "keine">
 political_actor: <ja|nein|unsicher>
 confidence: <niedrig|mittel|hoch>
-explanation: <kurze, schrittweise Begründung>
+explanation: <ein Satz>"""
 
-Zusätzliche Regeln:
-- Wenn kein Namensbestandteil im Begriff enthalten ist → KEINE Person zuordnen.
-- Keine erfundenen Identitäten.
-- Keine unbegründeten Annahmen.
-- Im Zweifel immer "unsicher" verwenden.
-- Begründungen kurz und sachlich halten.
-"""
+input_file = f"{results_path}/short_llm_targets.txt"
+output_file = f"{results_path}/llm_short.txt"
+batch_size = 16
 
 
-def classify_instance(user_prompt: str) -> str:
-    messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": user_prompt}
-    ]
+def classify_batch(prompts):
+    batch_texts = []
+    for prompt in prompts:
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": prompt}
+        ]
+        text = tokenizer.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=True
+        )
+        batch_texts.append(text)
 
-    text = tokenizer.apply_chat_template(
-        messages,
-        tokenize=False,
-        add_generation_prompt=True
-    )
-
-    model_inputs = tokenizer([text], return_tensors="pt").to(device)
+    model_inputs = tokenizer(
+        batch_texts,
+        return_tensors="pt",
+        padding=True,
+        truncation=True,
+        max_length=512
+    ).to("cuda:0")
 
     with torch.no_grad():
         generated_ids = model.generate(
             model_inputs.input_ids,
-            max_new_tokens=256
+            attention_mask=model_inputs.attention_mask,
+            max_new_tokens=64,
+            do_sample=False,
+            pad_token_id=tokenizer.eos_token_id
         )
 
-    generated_ids = [
-        output_ids[len(input_ids):]
-        for input_ids, output_ids in zip(model_inputs.input_ids, generated_ids)
+    input_len = model_inputs.input_ids.shape[1]
+    outputs = [
+        tokenizer.decode(ids[input_len:], skip_special_tokens=True).strip()
+        for ids in generated_ids
     ]
-
-    response = tokenizer.batch_decode(generated_ids, skip_special_tokens=True)[0]
-    return response.strip()
+    return outputs
 
 
 def is_person(response: str) -> bool:
@@ -120,21 +83,18 @@ def is_person(response: str) -> bool:
     return False
 
 
-# --- FILES ---
-input_file = f"{results_path}/testres_namessplit_textonly_23_filtered.tsv_targets.txt"          # one target per line
-output_file = f"{results_path}/llm.txt"
+with open(input_file, "r", encoding="utf-8") as f:
+    targets = [line.strip() for line in f if line.strip()]
 
+print(f"Total targets: {len(targets)}", flush=True)
 
-# --- PROCESS ---
-with open(input_file, "r", encoding="utf-8") as f_in, \
-     open(output_file, "w", encoding="utf-8") as f_out:
+with open(output_file, "w", encoding="utf-8") as f_out:
+    for i in range(0, len(targets), batch_size):
+        print(f"Processing batch {i//batch_size + 1} / {(len(targets) + batch_size - 1)//batch_size}", flush=True)
+        batch = targets[i:i+batch_size]
+        responses = classify_batch(batch)
 
-    for line in f_in:
-        target = line.strip()
-        if not target:
-            continue
-
-        response = classify_instance(target)
-
-        if is_person(response):
-            f_out.write(target + "\n")
+        for target, response in zip(batch, responses):
+            if is_person(response):
+                f_out.write(target + "\n")
+                print(target, flush=True)
