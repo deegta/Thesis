@@ -1,13 +1,16 @@
 TBD
 
 Filter all compound and name lists for political actors DONE
--> names sind bis jetzt milena list und meine thesis list gefiltert
+-> names sind bis jetzt milena list und meine thesis list gefiltert + alle aus google, auch manuell gefiltert
 -> in compound liste acl, thesis und milena drin, schon gefiltert
 
 Add more full names
 script to join all lists and delete duplicates & separate first/last name DONE fixed encoding
 
 TODO: do not include names like li / ma -> too general, filtering not possible
+	proposal add: manual filtering after collection from welt and forbes (for political actors) and filtered out wrong spellings
+	 and manual post-filtering after llm! add specific regex and prompt
+on gpu-works fast now
 
 
 Used websites:

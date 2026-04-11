@@ -19,11 +19,16 @@ with open(f"{data_path}/names milena filtered for political actors.txt", 'r', en
         if line.lower().strip() not in targets:
             targets.append(line.lower().strip())
 
+with open(f"{data_path}/politicians_wikipedia.txt", 'r', encoding="utf-8") as file:
+    for line in file:
+        if line.lower().strip() not in targets:
+            targets.append(line.lower().strip())
+
 # sort alphabetically
 targets.sort()
 
 # save all names into list in repo
-with open(f"{data_path}/names.txt", 'w+', encoding="utf-8") as f:
+with open(f"{data_path}/names_spellingfiltertbd.txt", 'w+', encoding="utf-8") as f:
     for target in targets:
         f.write('%s\n' %target)
     print("List saved successfully.")
@@ -33,7 +38,20 @@ with open(f"{data_path}/names.txt", 'w+', encoding="utf-8") as f:
 # split into first and last names and save to extra list
 names_split = []
 
+"""
+# if list from above reused
 for name in targets:
+    names_split.append(name.split()[0])
+    names_split.append(name.split()[-1])
+"""
+
+# after manually filtering names file for spelling errors etc
+names = []
+with open(f"{data_path}/names.txt", 'r', encoding="utf-8") as file:
+    for line in file:
+        names.append(line.lower().strip())
+
+for name in names:
     names_split.append(name.split()[0])
     names_split.append(name.split()[-1])
 
