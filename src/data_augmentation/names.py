@@ -35,7 +35,7 @@ with open(f"{data_path}/names_spellingfiltertbd.txt", 'w+', encoding="utf-8") as
 
 
 
-# split into first and last names and save to extra list
+# split into first and last names and save to extra list, no duplicates
 names_split = []
 
 """
@@ -52,8 +52,10 @@ with open(f"{data_path}/names.txt", 'r', encoding="utf-8") as file:
         names.append(line.lower().strip())
 
 for name in names:
-    names_split.append(name.split()[0])
-    names_split.append(name.split()[-1])
+    if name.split()[0] not in names_split:
+        names_split.append(name.split()[0])
+    if name.split()[-1] not in names_split:
+        names_split.append(name.split()[-1])
 
 # save all names into list in repo
 with open(f"{data_path}/names_split.txt", 'w+', encoding="utf-8") as f:
