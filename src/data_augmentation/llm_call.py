@@ -9,33 +9,36 @@ model = AutoModelForCausalLM.from_pretrained(
     device_map="cuda:0"
 )
 
-tokenizer = AutoTokenizer.from_pretrained("DiscoResearch/Llama3-DiscoLeo-Instruct-8B-v0.1")
+tokenizer = AutoTokenizer.from_pretrained("DiscoResearch/Llama3-DiscoLeo-Instruct-8B-v0.1", padding_side='left')
 tokenizer.pad_token = tokenizer.eos_token
 
-SYSTEM_PROMPT = """Du bist ein Assistent für Entity Linking und Klassifikation.
+SYSTEM_PROMPT = """Du bist ein strikter Klassifikator für politische Spitznamen und Namenskomposita.
 
-Eingabe: Ein einzelnes Wort, Kompositum, Spitzname oder Hashtag.
-Aufgabe: Bestimme, ob der Begriff eine reale Person bezeichnet und ob diese ein politischer Akteur ist.
+Eingabe: Ein einzelnes Token (Wort, Hashtag, Handle, Kompositum).
+Aufgabe: Bestimme, ob das Token ein bewusst gebildetes Kompositum oder einen Spitznamen darstellt,
+der sich auf eine real existierende politische Person bezieht.
 
-MATCHING-REGEL (strikt):
-Eine Person darf NUR identifiziert werden, wenn ihr Name oder ein eindeutiger Namensbestandteil im Begriff vorkommt.
-- Erlaubt: Vorname, Nachname, bekannte Kurzformen (z.B. "Cum-Ex-Scholz" → Scholz, "Lügen-Merz" → Merz)
-- Nicht erlaubt: reine Assoziationen oder thematische Nähe ohne Namensbezug
+SOFORTIGE ABLEHNUNG wenn:
+- zufällige Zeichen/Zahlen/Base64-Muster ("IeFv1IRxxi")
+- gewöhnliche deutsche Wörter ohne Eigennamen ("Aufmerksamkeitsspanne", "Betreuungslücke")
+- reine Vornamen oder generische Handles ("einfach_Susanne", "Heike_Koblenz", "dirtysimone")
+- unveränderte bürgerliche Namen als Handle ("jensscholz", "gabrielefischer") — kein Kompositum
+- zufällige Namensähnlichkeit in Usernamen ("michnat_merkel" → kein Kompositum)
 
-KLASSIFIKATION:
-Politische Akteure: Politiker, Umweltaktivisten, Lobbyisten, Personen mit politischem Bezug.
-
-UNSICHERHEIT: Bei mehrdeutigen Begriffen NICHT raten → "unsicher".
+NUR AKZEPTIEREN wenn:
+- ein eindeutiger Nachname einer bekannten politischen Person steckt im Kompositum oder Spitznamen
+- das Token eine bewusste Wertung/Modifikation enthält, nicht nur ein Name oder Handle ist
+- Beispiele: "Lügen-Merz", "Cum-Ex-Scholz", "Flüchtlings-Merkel", "CumexOlaf"
 
 AUSGABE:
 refers_to_person: <ja|nein|unsicher>
-person: <Name oder "keine">
+person: <Vollständiger Name oder "keine">
 political_actor: <ja|nein|unsicher>
 confidence: <niedrig|mittel|hoch>
 explanation: <ein Satz>"""
 
-input_file = f"{results_path}/short_llm_targets.txt"
-output_file = f"{results_path}/llm_short.txt"
+input_file = f"{results_path}/regexFilter_namesSplit_14_targets.txt"
+output_file = f"{results_path}/llmCall_namesSplit_14.txt"
 batch_size = 16
 
 

@@ -34,7 +34,7 @@ def get_possible_targets(file:str):
         if target not in targets:
             targets.append(target)
 
-    with open(f"{results_path}/{file}_targets.txt", 'w+', encoding="utf-8") as f:
+    with open(f"{results_path}/{file[:-4]}_targets.txt", 'w+', encoding="utf-8") as f:
         for target in targets:
             f.write('%s\n' %target)
 
@@ -62,11 +62,11 @@ def get_stats(file:str):
 
 if __name__=="__main__":
 
-    #input_file = f"{results_path}/testres_namessplit_textonly_23.tsv"
-    #output_file = f"{results_path}/testres_namessplit_textonly_23_filtered.tsv"
+    #input_file = f"{results_path}/dataExploration_namesSplit_14.tsv"
+    #output_file = f"{results_path}/regexFilter_namesSplit_14.tsv"
     #regex_filter(input_file, output_file)
-    get_possible_targets("testres_namessplit_textonly_23_filtered.tsv")
-    #get_stats("testres_namessplit_textonly_23_filtered.tsv")
+    get_possible_targets("regexFilter_namesSplit_14.tsv")
+    #get_stats("regexFilter_namesSplit_14.tsv")
     #with open(output_file, "r", encoding="utf-8") as f_in:
      #   a=0
       #  for line in f_in:

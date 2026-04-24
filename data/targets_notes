@@ -17,3 +17,8 @@ Used websites:
 https://de.wikipedia.org/wiki/Liste_der_deutschen_Regierungsmitglieder_seit_1949 (python)
 https://www.welt.de/politik/gallery3105870/Politiker-Ranking.html (manual)
 https://www.forbes.com/powerful-people/list/ (manual)		CEOs etc = political actor?? sind da drin
+
+
+
+TODO regex filter get possible targets und stats in eins? dann file nur einmal einlesen
+check ob filename änderung in regex get targets richtig
