@@ -1,30 +1,30 @@
 # Thesis
-Repository for my ongoing Master's Thesis on Modelling Temporal Evaluative Properties of German Personal Name Compounds in Twitter data. See my proposal for further details.
+Repository for my ongoing Master's Thesis on Modelling Temporal Evaluative Properties of German Personal Name Compounds in Twitter data. See Proposal_Deeg.pdf for further details.
 
 ## Repo overview
-#### Data
+### Data
 Files containing targets (GPNCs and names). <br>
 **names.txt:** final <br>
 **compounds.txt:** under construction, data augmentation TBD
 
-#### Results
+### Results
 Folder containing intermediate and final data augmentation results. Model results TBD.
 
-#### Src
+### Src
 Folder for source code. <br>
 **data_exploration.py:** Find occurrences of targets in Twitter data using pyahocorasick.
 
-##### Data_augmentation
+#### Data_augmentation
 Folder containing scripts for data augmentation. <br>
 **llm_call.py:** Use pre-trained model for target filtering. <br>
 **names.py:** Join all name lists and split into first and last name. <br>
 **regex_filter.py:** Searches for split names in Twitter data, following GPNC pattern. <br>
 **targets.py:** Collect and join all existing GPNCs.
 
-##### Hate
+#### Hate
 Folder for hate speech detection code.
 
-##### Sentiment
+#### Sentiment
 Folder for sentiment analysis code.
 
 
